@@ -1,0 +1,10 @@
+{
+  "grid_00": 660,
+  "grid_01": 1052,
+  "grid_10": 400,
+  "grid_11": 254,
+  "paths": 2465,
+  "reversed_mixed_bridges": 60,
+  "visits": 102618,
+  "weight_profiles": 79
+}

@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{26,71,95}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+  pdfauthor={Yuanhongde Wang},
+  pdftitle={Random access to a cyclic pivot Gray code for labelled trees}]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ok}{\mathcal{F}}
+\title{\bfseries Random access to a cyclic pivot Gray code\\for labelled trees}
+\author{Yuanhongde Wang}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct a cyclic ordering of all spanning trees of $K_n$ in which
+each step exchanges two edges sharing an endpoint. Given a tree, its
+index can be computed without generating earlier trees; given an index,
+the inverse operation has the same guarantee. Both queries take
+$O(n^2)$ operations on $O(\log n)$-bit words and $O(n)$ additional
+arithmetic operations on integers of $O(n\log n)$ bits. The construction
+contracts one parent choice at a time. Two endpoint lemmas let the
+resulting unequal blocks be joined without changing any other pointer.
+A Lean proof checks the indexing, the pivot at the cyclic seam and the
+interval property of a binary route encoding.
+\end{abstract}
+
+\section{The question and the result}
+
+A \emph{pivot} deletes one edge and inserts a different edge sharing
+one of its endpoints. Merino and M\"utze \cite[\S9, final question]{MM}
+ask about extra structural properties in their Gray-code framework.
+For spanning trees of complete graphs they specifically suggest
+efficient ranking and unranking. We address this concrete target.
+A simple way to test its force is to ask for the tree halfway around
+an exponentially long list, without traversing half the list.
+
+\begin{theorem}\label{thm:main}
+For each $n\ge3$ there is a cyclic pivot listing of all $n^{n-2}$
+spanning trees on $V=\{0,\ldots,n-1\}$, with mutually inverse
+polynomial-time rank and unrank on the zero-based index set. Neither
+query needs a precomputed list or advice. Fixing a root, every transition
+other than the wrap changes exactly one parent. Under the binary route
+encoding in Section~\ref{sec:code}, a linearization of the cycle is genlex:
+trees sharing any given suffix form an interval.
+\end{theorem}
+
+The existence of a pivot listing is not the new requirement. Liu,
+Wong, Lam and Im \cite{LWLI} give a constant-amortized-time generator.
+Liu and Wong \cite{LW} also study arborescence generation. We construct
+a different order to support \emph{both} random-access queries. We
+do not index the particular general-graph generator GenG of \cite{LWLI},
+claim constant amortized delay, or require genlex order in the usual
+undirected edge-incidence bits.
+
+\section{Contracting a prescribed parent}
+
+Fix a root $r$. Orient each tree toward $r$, writing $p(i)$ for the
+parent of $i$ and $p(r)=r$. During recursion we keep a nonempty set
+$A\subset V$ of free coordinates, fixed values outside $A$, and a map
+$\gamma:V\to V$ fixing every member of $A$. Put
+\[
+ k=|A|,\quad X_x=\gamma^{-1}(x)\ (x\in A),\quad
+ E=\{t:\gamma(t)\notin A\},\quad q=|E|.
+\]
+Think of $X_x$ as a component with just the outgoing pointer of $x$
+undetermined, and $E$ as the root component. We will always have $q>0$.
+The following cut condition defines the allowed completions $\ok$,
+in addition to agreement on the fixed coordinates:
+\begin{equation}\label{eq:cut}
+    \varnothing\ne S\subseteq A\ \Longrightarrow\
+    \exists i\in S:\ \gamma(p(i))\notin S .
+\end{equation}
+Indeed, a nonempty closed subset in this finite functional digraph
+contains a cycle, and the vertices of a cycle form such a subset.
+Initially $A=V\setminus\{r\}$, $\gamma$ is the identity, and only
+$p(r)=r$ is fixed. The initial condition says exactly that every
+pointer chain reaches $r$. Conversely the unique path in a tree to
+$r$ recovers the unique orientation. In particular two different
+completions of the initial state cannot give the same undirected tree.
+
+\begin{lemma}[Blocks and sizes]\label{lem:width}
+For $x\in A$, partition $\ok$ by $p(x)=t$, where $t$ runs over
+$V\setminus X_x$. The child for $t$ fixes that value, removes $x$ from
+$A$, and changes the colour of all labels in $X_x$ to $\gamma(t)$.
+Its completions are exactly that block. For $k\ge1$,
+\[
+       |\ok|=q n^{k-1}.
+\]
+For $k\ge2$ the block for $t$ has size $m_t n^{k-2}$, where
+$m_t=q+|X_x|\,{\bf 1}_{t\in E}$.
+\end{lemma}
+
+\begin{proof}
+The cut $\{x\}$ excludes $t\in X_x$. In the digraph on active
+vertices, remove $x$ and shortcut each incoming pointer through
+$x\to\gamma(t)$. A cycle avoiding $x$ persists, and one using $x$
+is shortened. Conversely a cycle using a shortcut expands through
+$x$; use a simple cycle so only one of its arcs enters $\gamma(t)$.
+This proves the block description.
+
+If $k=1$, each exterior label is one possibility. Otherwise the
+new exterior is $E\cup X_x$ if $t\in E$, and $E$ if $t\notin E$.
+Induction gives the asserted block sizes; their coefficients sum to
+$(n-|X_x|)q+q|X_x|=nq$.
+\end{proof}
+
+\section{Endpoint control}\label{sec:paths}
+
+A path through a state means a listing of \emph{all} its completions,
+exactly once, with adjacent arrays differing at one active coordinate.
+Two useful assignments on $A$ are
+\[
+   C_c(i)=c,\qquad D_{x,r}(i)=
+   \begin{cases}r&i=x,\\ x&i\ne x.\end{cases}
+\]
+Here $c,r\in E$ and $x\in A$; all fixed coordinates are understood.
+Both assignments satisfy \eqref{eq:cut}. At a boundary between
+two blocks of Lemma~\ref{lem:width}, we prescribe the \emph{same}
+values on $A\setminus\{x\}$ on both sides. Only $p(x)$ then changes.
+It is essential that the prescribed values be legal in both children.
+
+\subsection{At least two exterior labels}
+
+\begin{lemma}\label{lem:fat}
+If $q\ge2$ and $c\in E$, there is a path from $C_c$ to any prescribed
+$b\in\ok$ other than $C_c$.
+\end{lemma}
+
+\begin{proof}
+Induct on $k$. For $k=1$ any order with the specified ends works.
+We give the exceptional case $k=q=2$ just below. In every other case
+choose $x$ with $b(x)\ne c$. Order the blocks starting with $c$ and
+ending with $b(x)$. There are at least three blocks: either $q\ge3$
+or there are at least two other active labels. Each child has at least
+two exterior labels, including the old $E$.
+
+Enter the first block at the constant residual assignment $C_c$.
+If the current entry is $C_a$, take as exit $C_d$ for any
+$d\in E\setminus\{a\}$. This is also the next entry. Use this rule up
+to the boundary preceding the final block. There, if the final
+residual target is not $C_d$, the same rule works. If the target
+\emph{is} $C_d$, choose a third exterior label as the bridge when
+possible. Otherwise $q=2$ and there are at least two remaining free
+coordinates. Put $a$ at the first and $d$ at every other one. This
+bridge is valid in both children and differs from both constants.
+Traverse the penultimate block from $C_a$ to this bridge and the
+final one backwards, by first constructing its path from $C_d$ to the
+bridge. All invocations are now covered by induction. The disjoint
+blocks give exact coverage.
+
+For $k=q=2$ write $E=\{c,d\}$ and name the active coordinates $x,y$
+so that $b(x)\in E$ and $b(y)\ne c$. Some coordinate points outside
+by \eqref{eq:cut}; if the other points to $c$, interchange their roles,
+using $b\ne C_c$. Write $X=X_x$, $Y=X_y$. All possibilities for
+$(p(x),p(y))$ are the following eight nonempty, disjoint blocks:
+\[
+\begin{array}{c|cccccccc}
+\text{tag}&0&1&2&3&4&5&6&7\\\hline
+ & (c,c)&(c,d)&(d,c)&(d,d)&(c,X)&(d,X)&(Y,c)&(Y,d).
+\end{array}
+\]
+The only alternatives would be self-loops or a two-cycle. Order $X$
+starting at $b(y)$ when $b(y)\in X$, otherwise at $x$, and $Y$ starting
+at $y$. A bar denotes reversal of a block. Use the following table:
+\[
+\begin{array}{cc|cccccccc}
+ b(x)&b(y)&\multicolumn{8}{c}{\text{order}}\\\hline
+ c&d&0&\bar4&5&2&\bar6&7&3&1\\
+ c&\in X&0&6&2&5&3&7&1&\bar4\\
+ d&d&0&\bar6&7&1&\bar4&5&2&3\\
+ d&\in X&0&4&1&\bar7&6&2&3&\bar5
+\end{array}
+\]
+Consecutive blocks preserve a common fixed coordinate, except at the
+aligned pairs $\bar4,5$ and $\bar6,7$ (or $\bar7,6$), where they
+preserve the first element of $X$ or $Y$. The specified last pair is
+$b$. Each nonsingleton block varies one coordinate only.
+\end{proof}
+
+\subsection{One exterior label}
+
+\begin{lemma}\label{lem:thin}
+Suppose $E=\{r\}$ and $x,y$ are distinct active labels. If
+$b\in\ok$ has $b(i)=r$ exactly at $i=y$ among the active labels, there
+is a path from $D_{x,r}$ to $b$.
+\end{lemma}
+
+\begin{proof}
+When $A=\{x,y\}$, list
+\[
+        (r,X_x),\qquad (r,r),\qquad (X_y,r)
+\]
+with $X_x$ starting at $x$ and $X_y$ ending at $b(x)$.
+The cut on $\{x,y\}$ and the two singleton cuts show exact coverage.
+The middle pair joins the other two blocks.
+
+Now let $k\ge3$. Split at $x$ with $r$ first and $b(x)$ last.
+All but the first child have exterior $\{r\}$, and all have the
+same active set $A'=A\setminus\{x\}$. Work \emph{backwards} through
+the nonfirst blocks to prescribe their entrances. In the final block
+the exit $b$ has a unique free pointer to $r$, at $y$. Whenever the
+exit has that pointer at $v\in A'$, prescribe an entrance $D_{z,r}$
+with $z\in A'\setminus\{v\}$. This exists since $|A'|\ge2$.
+The induction hypothesis provides the block path. The same residual
+star is valid as the exit of the preceding block, now with its unique
+free pointer to $r$ at $z$. These boundary values do not depend on
+the removed coordinate.
+
+The first child has both $r$ and $x$ in its exterior. Its incoming
+residual is $C_x$ and its prescribed exit is a star with some free
+pointer to $r$, hence different from $C_x$. Apply
+Lemma~\ref{lem:fat}. Combining the blocks finishes the induction.
+\end{proof}
+
+\subsection{Closing the cycle}
+
+At the initial state pick distinct $x,y\ne r$. Start at $D_{x,r}$
+and prescribe the end
+\[
+ b(x)=y,\quad b(y)=r,\quad b(i)=x\quad(i\notin\{r,x,y\}),\quad b(r)=r .
+\]
+All chains reach $r$, and Lemma~\ref{lem:thin} applies. Changing the
+parent of $i$ replaces one edge incident to $i$ by another; neither
+tree can have a duplicated undirected edge since that would give a
+directed two-cycle. At the final seam, $\{x,y\}$ occurs on both sides
+with opposite orientations. The only undirected change is from
+$\{y,r\}$ to $\{x,r\}$, a pivot at $r$. In particular this is not a
+claim of a cyclic one-parent code for directed trees.
+
+\section{The two queries}\label{sec:alg}
+
+Fix the choices in the proof: use increasing label order for all
+unprescribed positions, choose the least eligible witness whenever
+there is a choice, and take $r=0,x=1,y=2$ initially. In the two-exterior
+table try the two possible label orders lexicographically.
+In the one-exterior two-coordinate case list $X_y$ in reverse of the
+order which starts with $b(x)$ and continues increasingly. The proof
+therefore defines one order, not a choice made afresh for each query.
+
+\paragraph{Routing.}
+Given a split coordinate $x$, compute the ordered labels $t$,
+the integer coefficients $m_t$ of Lemma~\ref{lem:width}, and boundary
+descriptions. For each block let $s_t$ be the sum of the preceding
+coefficients. Set $D=n^{k-2}$ and $W_t=m_tD$. The block occupies
+$[s_tD,s_tD+W_t)$ in the current forward order. For unranking index
+$i$, use $\lfloor i/D\rfloor$ to select the unique block with
+$s_t\le\lfloor i/D\rfloor<s_t+m_t$. Put $j=i-s_t D$; continue with
+$j$ if forward or $W_t-1-j$ if reversed. For ranking, select
+$t=p(x)$ and, if the recursive rank is $j$, return
+\[
+              s_tD+
+    \begin{cases}
+      j&\text{forward},\\
+      W_t-1-j&\text{reversed}.
+    \end{cases}
+\]
+The two rules are inverse, including at both ends of every interval.
+At a terminal state read the short list directly. For an undirected
+input, first orient toward the prescribed root by a tree traversal.
+
+\paragraph{Cost.}
+There are at most $n-1$ levels. A level uses $O(n)$ short operations
+to find the coordinate, form the ordered labels and coefficient
+prefixes, and generate all boundary descriptions. A constant, a star,
+or a constant with one exception has a constant-size description.
+The least available label different from one excluded value is among
+the first two, so generating successive descriptions is constant work
+each, except for one $O(n)$ comparison with the last target.
+Only the selected child and its endpoints are expanded. The terminal
+list has at most $2n$ arrays of length $n$ by Lemma~\ref{lem:width}.
+Thus $O(n^2)$ short operations suffice. The reference implementation
+uses $O(n^2)$ short words, including the terminal arrays.
+
+All indices have $O(n\log n)$ bits. Compute the first $D$ by repeated
+multiplication by $n$, then divide by $n$ at each needed descent.
+At each level there are constantly many additional large-integer
+operations: addition, subtraction, multiplication by a coefficient
+or prefix bounded by $n^2$, or division with quotient below $n^2$.
+Consequently $O(n)$ large-integer operations suffice. Ordinary binary
+arithmetic, using short multipliers, divisors or quotients, gives
+$O(n^2\log^2 n)$ bit operations for the arithmetic on a random-access
+machine. No completed child list is needed to know a nonterminal
+block size.
+
+\section{A binary representation and verification}\label{sec:code}
+
+Implement the ordered choice of a block by consecutive yes/no tests:
+is this the first block, otherwise the second, and so on, leaving the
+last implicit. Use the same rule within a terminal row or column.
+For one free coordinate split off the last target after the initial
+row; test membership of that row first. Each test reads at most two
+parent entries. Reversing a path reverses traversal, not the names of
+the tests. Put these answers from right to left in a bitstring, then
+pad on the left with zeros. The route can be computed without ranks
+or block sizes. The following gives a uniform polynomial length.
+
+\begin{lemma}
+The decision tree has depth at most $n^4$, even counting individual
+tests. Its route strings padded to that length are distinct and genlex
+in listing order.
+\end{lemma}
+\begin{proof}
+For a nonempty family $P$ at a node, mark every quadruple
+$(i,j,u,v)$ realized as $(i,j,p(i),p(j))$ for $p\in P$.
+At a nontrivial split, the two child families have disjoint sets of
+values for the pair of coordinates tested (use a repeated coordinate
+if only one is read). Each child therefore loses at least one mark
+realized in the other; no new mark appears. This proves the depth
+bound. Two different leaves diverge at a test before either terminates.
+The descendants of a node occupy an interval under concatenation,
+also after reversing any subtree. Thus each fixed suffix class is
+an interval, with suffixes continuing past a leaf selecting at most
+one tree.
+\end{proof}
+
+Take the graph on these strings whose edges are the pivots between
+their trees. The listing is a genlex Hamilton path in this binary
+graph, so Theorem~5 of \cite{MM} applies to Algorithm G with its
+order-induced tie rule. This identifies the framework connection;
+our query algorithm does not run that greedy algorithm. The route
+encoding is adaptive, not the edge-incidence encoding.
+
+\paragraph{Verification scope.}
+The accompanying Lean development proves the combinatorial results
+for arbitrary finite label types. The statement
+\texttt{RandomAccess.indexed\_pivot\_code} joins the graph definition,
+inverse maps, cyclic pivots, routing plan and genlex property.
+The polynomial-time implementation follows the local choices above,
+rather than materializing the full abstract decision tree.
+Its cost analysis is a mathematical argument, not a verification of
+machine code. Independent Pr\"ufer decoding checks all 18,247 trees
+for $3\le n\le7$; separate residual-state checks cover the four
+two-exterior table rows and the exceptional mixed bridge.
+
+\begin{thebibliography}{9}
+\bibitem{MM}
+A. Merino and T. M\"utze.
+Traversing combinatorial 0/1-polytopes via optimization.
+\emph{SIAM Journal on Computing} 53(5), 1257--1292, 2024.
+\href{https://doi.org/10.1137/23M1612019}{doi:10.1137/23M1612019}.
+Section and theorem numbers refer to the
+\href{https://wrap.warwick.ac.uk/177074}{accepted manuscript}.
+\bibitem{LWLI}
+B. Liu, D. Wong, C.-T. Lam and S.-K. Im.
+Generating pivot Gray codes for spanning trees of complete graphs
+in constant amortized time. SODA 2026.
+\href{https://arxiv.org/abs/2510.22662}{arXiv:2510.22662}.
+\bibitem{LW}
+B. Liu and D. Wong.
+Generating pivot Gray codes for spanning arborescences of complete
+digraphs and split digraphs in constant amortized time.
+\href{https://arxiv.org/abs/2610.37783}{arXiv:2610.37783}, 2026.
+\end{thebibliography}
+\end{document}
+

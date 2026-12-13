@@ -1,0 +1,21 @@
+{
+  "title": "Random access to a cyclic pivot Gray code for labelled trees",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "We construct a cyclic order of all spanning trees of the complete graph in which every transition exchanges edges sharing an endpoint. Rank and unrank for the same order take quadratic short-word operations and linear arithmetic operations on integers of O(n log n) bits, without enumerating the preceding trees or precomputing a list. This answers the complete-graph indexing target proposed in Section 9 of Merino and Mütze. It neither claims the first pivot listing nor indexes the order of Liu, Wong, Lam and Im.",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "keywords": [
+    "spanning trees",
+    "Gray codes",
+    "ranking and unranking",
+    "combinatorial generation",
+    "Lean 4"
+  ]
+}

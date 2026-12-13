@@ -1,0 +1,27 @@
+{
+  "title": "Random access to a cyclic pivot Gray code for labelled trees",
+  "authors": [
+    {
+      "given-names": "Yuanhongde",
+      "family-names": "Wang",
+      "orcid": "https://orcid.org/0009-0002-0915-1481"
+    }
+  ],
+  "date": "2026-12-13",
+  "status": "preprint",
+  "version": "1.0.0",
+  "license": "MIT",
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "abstract": "We construct a cyclic order of all spanning trees of the complete graph in which every transition exchanges edges sharing an endpoint. Rank and unrank for the same order take quadratic short-word operations and linear arithmetic operations on integers of O(n log n) bits, without enumerating the preceding trees or precomputing a list. This answers the complete-graph indexing target proposed in Section 9 of Merino and Mütze. It neither claims the first pivot listing nor indexes the order of Liu, Wong, Lam and Im.",
+  "verification": "Lean 4.33.1 + Mathlib: combinatorics, inverse laws, cyclic pivots, and the binary suffix-interval property; 98 standard-only axiom reports. Independent exact Prüfer checks covered 18,247 small trees and 525 larger boundary and randomized queries.",
+  "aiDisclosure": "AI tools assisted mathematical exploration, writing, and Lean formalization and verification. This is an independent preprint, not a peer-reviewed journal publication.",
+  "sourceVenue": "SIAM Journal on Computing",
+  "sourceUrl": "https://wrap.warwick.ac.uk/id/eprint/177074/7/WRAP-traversing-combinatorial-0-1-polytopes-optimization-Mutze-2023.pdf#page=32",
+  "problemSources": [
+    {
+      "label": "SICOMP 2024 · §9, final question",
+      "url": "https://wrap.warwick.ac.uk/id/eprint/177074/7/WRAP-traversing-combinatorial-0-1-polytopes-optimization-Mutze-2023.pdf#page=32"
+    }
+  ]
+}
