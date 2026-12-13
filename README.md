@@ -1,5 +1,6 @@
 # Random access to a cyclic pivot Gray code for labelled trees
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25142719.svg)](https://doi.org/10.5281/zenodo.25142719)
 [![Lean 4](https://img.shields.io/badge/Lean%204-v4.33.1-4B5563)](lean/lean-toolchain)
 
 **Yuanhongde Wang** · [Preprint](paper/main.pdf) · [LaTeX](paper/main.tex) · [Formal proof](lean/Cayley.lean) · [Proof review](verification/REVIEW.md)
